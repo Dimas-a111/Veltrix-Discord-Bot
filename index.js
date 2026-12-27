@@ -746,3 +746,5 @@ registerCommands()
     .catch(error => {
         console.error('❌ Veltrix startup failed:', error);
     });
+
+```
