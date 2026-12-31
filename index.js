@@ -109,20 +109,68 @@ function memberCanModerate(interaction, permission) {
 }
 
 // ========================================
+// VELTRIX CUSTOM NAME STYLE
+// ========================================
+
+async function applyNameStyle(guild) {
+    try {
+        await client.rest.patch(
+            `/guilds/${guild.id}/members/@me`,
+            {
+                body: {
+                    display_name_font_id: 8,
+                    display_name_effect_id: 5,
+                    display_name_colors: [0xA78BFA]
+                }
+            }
+        );
+
+        console.log(`💜 Name style applied in ${guild.name}`);
+
+    } catch (error) {
+        console.error(
+            `❌ Could not apply name style in ${guild.name}:`,
+            error.message
+        );
+    }
+}
+
+// ========================================
 // BOT READY
 // ========================================
 
-client.once(Events.ClientReady, c => {
-    console.log(`💜 ${c.user.tag} is online.`);
+client.once(Events.ClientReady, async c => {
+    console.log(`💜 ${c.user.tag} is online!`);
 
     c.user.setPresence({
         activities: [
             {
-                name: 'Beyond Bots. Beyond Limits.'
+                name: 'Beyond Bots. Beyond Limits.',
+                type: 3
             }
         ],
         status: 'online'
     });
+
+    console.log('🌌 Veltrix presence updated!');
+
+    // Apply style to all existing servers
+    for (const guild of c.guilds.cache.values()) {
+        await applyNameStyle(guild);
+    }
+
+    console.log('🚀 Existing server name-style check completed!');
+});
+
+
+// ========================================
+// AUTOMATIC NAME STYLE ON NEW SERVERS
+// ========================================
+
+client.on(Events.GuildCreate, async guild => {
+    console.log(`🌐 Veltrix joined: ${guild.name}`);
+
+    await applyNameStyle(guild);
 });
 
 // ========================================
@@ -746,5 +794,3 @@ registerCommands()
     .catch(error => {
         console.error('❌ Veltrix startup failed:', error);
     });
-
-```
